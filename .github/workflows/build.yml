@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unzip project
-        run: unzip -q HoleAlign.zip
+        run: unzip -q PunchKit.zip
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -20,34 +20,33 @@ jobs:
         with:
           gradle-version: 9.9.3
       - name: Build
-        working-directory: HoleAlign
+        working-directory: PunchKit
+        env:
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
         run: gradle assembleDebug --no-daemon
       - name: Rename APK
-        run: mv HoleAlign/app/build/outputs/apk/debug/app-debug.apk HoleAlign.apk
+        run: mv PunchKit/app/build/outputs/apk/debug/app-debug.apk PunchKit.apk
       - uses: actions/upload-artifact@v7
         with:
-          path: HoleAlign.apk
+          path: PunchKit.apk
           archive: false
-      - name: Publish Release 1.1
+      - name: Publish Release 2.0
         if: contains(github.event.head_commit.message, 'Release')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > /tmp/notes.md <<'EOF'
-          ## HoleAlign Release 1.1
-          LSPosed 模組，Miuix 液態玻璃介面。
+          ## PunchKit Release 2.0
+          原 HoleAlign 更名為 PunchKit。LSPosed 模組，Miuix 液態玻璃介面。
           ### 支援模式
           - **Root（LSPosed）**：全部功能
           - **非 Root（Shizuku）**：時鐘秒數、合併訊號條、隱藏圖示/時鐘、電池百分比、重新整理率鎖定、AOD/點按喚醒、Heads-up 開關、返回手勢、動畫速度等；LSPosed 專屬功能自動變灰
           - **Root 無 LSPosed**：以 Root 執行上述功能，不需 Shizuku
           ### 本版更新
-          - Shizuku / Root 雙模式與模式偵測、權限預覽與權限子頁
-          - 新增非 Root 功能：隱藏時鐘、電池百分比、重新整理率鎖定、AOD 開關、Heads-up 開關、返回手勢寬度、系統動畫速度、螢幕常亮
-          - 手機一覽：手機/CPU/GPU/電池資訊與即時監控、電池健康度與循環次數
-          - LTE / 4G 顯示切換（LSPosed）
-          - 繁體中文 / English 語言切換
-          - 授權鎖定強化：未啟用功能變灰、過期強制關閉
+          - 程式更名 PunchKit（套件名稱不變，可直接覆蓋安裝，既有設定與序號保留）
+          - 修復切換選項時狀態列時鐘移位
+          - 序號每 5 分鐘複查，離線寬限 7 天
           ### 安裝
-          下載 HoleAlign.apk 安裝。Root 用戶在 LSPosed 勾選系統介面與桌面後重啟 SystemUI；非 Root 用戶安裝 Shizuku 並授權即可使用非 Root 功能。需序號啟用。
+          下載 PunchKit.apk 安裝。Root 用戶在 LSPosed 勾選系統介面與桌面後重啟 SystemUI；非 Root 用戶安裝 Shizuku 並授權即可使用非 Root 功能。需序號啟用。
           EOF
-          gh release create v1.1 HoleAlign.apk --title "HoleAlign Release 1.1" --notes-file /tmp/notes.md || gh release upload v1.1 HoleAlign.apk --clobber
+          gh release create v2.0 PunchKit.apk --title "PunchKit Release 2.0" --notes-file /tmp/notes.md || gh release upload v2.0 PunchKit.apk --clobber
