@@ -3,6 +3,8 @@ on:
   push:
     branches: [main, master]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,3 +28,21 @@ jobs:
         with:
           path: HoleAlign.apk
           archive: false
+      - name: Publish Release 1.0
+        if: contains(github.event.head_commit.message, 'Release')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > /tmp/notes.md <<'EOF'
+          ## HoleAlign Release 1.0
+          LSPosed 模組，Miuix 液態玻璃介面。
+          ### 功能
+          - 狀態列對齊與微調、通知圖示數量上限、時鐘自訂（秒數/日期/AMPM）、隱藏狀態列圖示、合併訊號條
+          - 鎖定畫面自訂電信名稱、桌布暗度調整
+          - 設定即時生效，免重啟 SystemUI
+          - Liquid Glass 液態玻璃導覽列、分頁預載滑動換頁
+          - 序號授權制（授權頁顯示到期倒數，24 小時內紅字提醒）
+          ### 安裝
+          下載 HoleAlign.apk 安裝，LSPosed 作用域勾選系統介面，重啟 SystemUI。
+          EOF
+          gh release create v1.0 HoleAlign.apk --title "HoleAlign Release 1.0" --notes-file /tmp/notes.md || gh release upload v1.0 HoleAlign.apk --clobber
