@@ -28,21 +28,26 @@ jobs:
         with:
           path: HoleAlign.apk
           archive: false
-      - name: Publish Release 1.0
+      - name: Publish Release 1.1
         if: contains(github.event.head_commit.message, 'Release')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > /tmp/notes.md <<'EOF'
-          ## HoleAlign Release 1.0
+          ## HoleAlign Release 1.1
           LSPosed 模組，Miuix 液態玻璃介面。
-          ### 功能
-          - 狀態列對齊與微調、通知圖示數量上限、時鐘自訂（秒數/日期/AMPM）、隱藏狀態列圖示、合併訊號條
-          - 鎖定畫面自訂電信名稱、桌布暗度調整
-          - 設定即時生效，免重啟 SystemUI
-          - Liquid Glass 液態玻璃導覽列、分頁預載滑動換頁
-          - 序號授權制（授權頁顯示到期倒數，24 小時內紅字提醒）
+          ### 支援模式
+          - **Root（LSPosed）**：全部功能
+          - **非 Root（Shizuku）**：時鐘秒數、合併訊號條、隱藏圖示/時鐘、電池百分比、重新整理率鎖定、AOD/點按喚醒、Heads-up 開關、返回手勢、動畫速度等；LSPosed 專屬功能自動變灰
+          - **Root 無 LSPosed**：以 Root 執行上述功能，不需 Shizuku
+          ### 本版更新
+          - Shizuku / Root 雙模式與模式偵測、權限預覽與權限子頁
+          - 新增非 Root 功能：隱藏時鐘、電池百分比、重新整理率鎖定、AOD 開關、Heads-up 開關、返回手勢寬度、系統動畫速度、螢幕常亮
+          - 手機一覽：手機/CPU/GPU/電池資訊與即時監控、電池健康度與循環次數
+          - LTE / 4G 顯示切換（LSPosed）
+          - 繁體中文 / English 語言切換
+          - 授權鎖定強化：未啟用功能變灰、過期強制關閉
           ### 安裝
-          下載 HoleAlign.apk 安裝，LSPosed 作用域勾選系統介面，重啟 SystemUI。
+          下載 HoleAlign.apk 安裝。Root 用戶在 LSPosed 勾選系統介面與桌面後重啟 SystemUI；非 Root 用戶安裝 Shizuku 並授權即可使用非 Root 功能。需序號啟用。
           EOF
-          gh release create v1.0 HoleAlign.apk --title "HoleAlign Release 1.0" --notes-file /tmp/notes.md || gh release upload v1.0 HoleAlign.apk --clobber
+          gh release create v1.1 HoleAlign.apk --title "HoleAlign Release 1.1" --notes-file /tmp/notes.md || gh release upload v1.1 HoleAlign.apk --clobber
