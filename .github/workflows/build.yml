@@ -28,6 +28,7 @@ jobs:
       - name: Build
         working-directory: PunchKit
         env:
+          # versionCode = run 編號（build.gradle.kts 讀取）
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
           KEYSTORE_PATH: ${{ runner.temp }}/punchkit.keystore
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -41,7 +42,7 @@ jobs:
           path: PunchKit.apk
           archive: false
       - name: Publish Release 2.0
-        if: contains(github.event.head_commit.message, 'Release')
+        if: contains(github.event.head_commit.message, 'Release') && !contains(github.event.head_commit.message, 'Canary')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -60,3 +61,16 @@ jobs:
           下載 PunchKit.apk 安裝。Root 用戶在 LSPosed 勾選系統介面與桌面後重啟 SystemUI；非 Root 用戶安裝 Shizuku 並授權即可使用非 Root 功能。需序號啟用。
           EOF
           gh release create v2.0 PunchKit.apk --title "PunchKit Release 2.0" --notes-file /tmp/notes.md || gh release upload v2.0 PunchKit.apk --clobber
+
+      - name: Publish Canary 1.0
+        if: contains(github.event.head_commit.message, 'Canary')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > /tmp/canary-notes.md <<'EOF'
+          ## PunchKit Canary 1.0（測試版）
+          桌面功能測試版：雙擊桌面動作、桌面格數、最近任務清除全部＋記憶體資訊、圖示/文字大小（參考 PixelLauncherEnhanced）。
+          檢查更新可在設置子頁面切換正式版/測試版 channel。
+          正式版 Release 2.0 不受影響。需 LSPosed 勾選 Pixel 啟動器作用域；格數與圖示大小改完需重啟桌面。
+          EOF
+          gh release create canary-1.0 PunchKit.apk --prerelease --title "PunchKit Canary 1.0" --notes-file /tmp/canary-notes.md || gh release upload canary-1.0 PunchKit.apk --clobber
