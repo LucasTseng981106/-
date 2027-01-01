@@ -41,26 +41,28 @@ jobs:
         with:
           path: PunchKit.apk
           archive: false
-      - name: Publish Release 2.0
+      - name: Publish Release 2.1
         if: contains(github.event.head_commit.message, 'Release') && !contains(github.event.head_commit.message, 'Canary')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > /tmp/notes.md <<'EOF'
-          ## PunchKit Release 2.0
-          原 HoleAlign 更名為 PunchKit。LSPosed 模組，Miuix 液態玻璃介面。
+          ## PunchKit Release 2.1
+          LSPosed 模組，Miuix 液態玻璃介面。
           ### 支援模式
           - **Root（LSPosed）**：全部功能
           - **非 Root（Shizuku）**：時鐘秒數、合併訊號條、隱藏圖示/時鐘、電池百分比、重新整理率鎖定、AOD/點按喚醒、Heads-up 開關、返回手勢、動畫速度等；LSPosed 專屬功能自動變灰
           - **Root 無 LSPosed**：以 Root 執行上述功能，不需 Shizuku
           ### 本版更新
-          - 程式更名 PunchKit（套件名稱不變，可直接覆蓋安裝，既有設定與序號保留）
-          - 修復切換選項時狀態列時鐘移位
-          - 序號每 5 分鐘複查，離線寬限 7 天
+          - 新增桌面功能（Pixel Launcher）：雙擊桌面動作（鎖屏/通知欄/快速設定/最近任務/App 抽屜/手電筒/截圖，觸發震動回饋）、桌面格數、最近任務清除全部＋記憶體資訊、圖示/文字大小，全部即時生效
+          - 檢查更新：設置子頁面切換正式版/測試版 Canary channel，每次開啟自動檢查並跳出更新提示，下載安裝一鍵完成
+          - UI 精簡：拿掉全程式小字說明，更新彈窗改 Miuix 風格
+          - 手機一覽改為子頁面中的子頁面，帶轉場動畫
+          - 序號系統：裝置資訊回報、裝置黑名單、版本綁定金鑰
           ### 安裝
-          下載 PunchKit.apk 安裝。Root 用戶在 LSPosed 勾選系統介面與桌面後重啟 SystemUI；非 Root 用戶安裝 Shizuku 並授權即可使用非 Root 功能。需序號啟用。
+          下載 PunchKit.apk 安裝。Root 用戶在 LSPosed 勾選系統介面與 Pixel 啟動器後重啟 SystemUI；非 Root 用戶安裝 Shizuku 並授權即可使用非 Root 功能。需序號啟用。
           EOF
-          gh release create v2.0 PunchKit.apk --title "PunchKit Release 2.0" --notes-file /tmp/notes.md || gh release upload v2.0 PunchKit.apk --clobber
+          gh release create v2.1 PunchKit.apk --title "PunchKit Release 2.1" --notes-file /tmp/notes.md || gh release upload v2.1 PunchKit.apk --clobber
 
       - name: Publish Canary #${{ github.run_number }}
         if: contains(github.event.head_commit.message, 'Canary')
